@@ -334,10 +334,11 @@ internal class EncryptingStreamInternal
                 // If this is an empty last block, we still write a padding block for v3+
                 padding.Fill((byte)padding.Length);
                 m_blockBuffer.Append(padding);
-
-                WriteBlock(m_blockBuffer.Array, 0, m_blockBuffer.Length);
-                m_blockBuffer.Reset();
             }
+
+            // The buffer can hold whole blocks without any padding, if the data was written in parts
+            if (m_blockBuffer.Length > 0)
+                WriteBlock(m_blockBuffer.Array, 0, m_blockBuffer.Length);
 
             m_cryptoTransform.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
             m_hmac.TransformFinalBlock(Array.Empty<byte>(), 0, 0);

@@ -440,6 +440,41 @@ public class Test
 	}
 
 	[TestMethod]
+	public void TestWritesInParts()
+	{
+		var rnd = new Random(42);
+		// Each case starts with a write that leaves a part of a block, so the next writes are buffered.
+		// Most of them end with whole blocks in the buffer.
+		var cases = new int[][] { [5, 11], [1, 15], [5, 27, 16], [20000, 12], [16384, 3, 13], [1, 40000, 7], [1, 16367], [1, 16383], [1, 16399], [7], [100, 100, 101] }
+			.Concat(Enumerable.Range(0, 20).Select(_ => Enumerable.Range(0, rnd.Next(1, 20)).Select(_ => rnd.Next(1, 300)).ToArray()));
+
+		foreach (var sizes in cases)
+			foreach (var version in Enumerable.Range(Constants.MIN_FILE_VERSION, Constants.MAX_FILE_VERSION - Constants.MIN_FILE_VERSION + 1))
+			{
+				var data = new byte[sizes.Sum()];
+				rnd.NextBytes(data);
+
+				using var encrypted = new MemoryStream();
+				var encOpts = new EncryptionOptions() { FileVersion = (byte)version, KdfIterations = Constants.KDF_MIN_ITERATIONS, LeaveOpen = true };
+				using (var stream = new EncryptingStream("password", encrypted, encOpts))
+				{
+					var offset = 0;
+					foreach (var size in sizes)
+					{
+						stream.Write(data, offset, size);
+						offset += size;
+					}
+				}
+
+				encrypted.Position = 0;
+				using var decrypted = new MemoryStream();
+				AESCrypt.Decrypt("password", encrypted, decrypted, new DecryptionOptions(MinVersion: Constants.MIN_FILE_VERSION));
+				if (!data.SequenceEqual(decrypted.ToArray()))
+					throw new Exception($"Version {version}, writes of {string.Join(", ", sizes)} bytes: got {decrypted.ToArray().Length} of {data.Length} bytes back");
+			}
+	}
+
+	[TestMethod]
 	public void TestReadHeader()
 	{
 		const byte MIN_VERSION_WITH_EXTENSIONS = 2;

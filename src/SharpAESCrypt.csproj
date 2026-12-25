@@ -17,16 +17,16 @@
 
   <PropertyGroup>
     <PackageId>SharpAESCrypt</PackageId>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
 
-    <Copyright>Copyright 2024, Kenneth Skovhede</Copyright>
+    <Copyright>Copyright 2026, Kenneth Skovhede</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/duplicati/sharpaescrypt</RepositoryUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageDescription>A C# implementation of the AESCrypt library</PackageDescription>
     <Authors>Kenneth Skovhede</Authors>
     <PackageTags>AES AESCrypt Crypto Encryption</PackageTags>
-    <PackageReleaseNotes>Updated to support Stream Format v3, and default write v3.</PackageReleaseNotes>
+    <PackageReleaseNotes>Fixed a bug that could cause silent loss of the last block in v0 to v2, if the library was called in a specific way.</PackageReleaseNotes>
     <PackageReadmeFile>docs\README.md</PackageReadmeFile>    
   </PropertyGroup>
 
